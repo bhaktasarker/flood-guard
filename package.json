@@ -8,7 +8,7 @@
     "dev": "concurrently -n \"API,WEB\" -c \"cyan,green\" \"node --watch \\\"backend flood guard/index.js\\\"\" \"npm --prefix \\\"frontend flood guard\\\" run dev\"",
     "dev:server": "node --watch \"backend flood guard/index.js\"",
     "dev:client": "npm --prefix \"frontend flood guard\" run dev",
-    "build": "npm --prefix \"frontend flood guard\" install && npm --prefix \"frontend flood guard\" run build",
+    "build": "npm --prefix \"frontend flood guard\" install --include=dev && npm --prefix \"frontend flood guard\" run build",
     "start": "node \"backend flood guard/index.js\"",
     "setup": "npm install && npm --prefix \"frontend flood guard\" install"
   },
