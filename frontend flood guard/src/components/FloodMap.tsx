@@ -57,9 +57,9 @@ export function FloodMap({ districts, selectedIndex, onSelect, theme }: FloodMap
     const url =
       theme === 'dark'
         ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-        : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     tileRef.current = L.tileLayer(url, {
-      attribution: '© Esri · OpenStreetMap · CARTO',
+      attribution: theme === 'dark' ? '© Esri World Imagery' : '© OpenStreetMap contributors',
       maxZoom: 12,
       className: theme === 'dark' ? 'sat-tiles' : ''
     }).addTo(map);
