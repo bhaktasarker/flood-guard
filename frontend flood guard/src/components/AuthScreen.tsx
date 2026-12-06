@@ -14,7 +14,7 @@ import {
   Waves
 } from 'lucide-react';
 import { api, setStoredToken } from '../api';
-import type { User } from '../types';
+import type { Role, User } from '../types';
 
 interface AuthScreenProps {
   lang: string;
@@ -35,6 +35,7 @@ export function AuthScreen({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [selectedRole, setSelectedRole] = useState<Role>('user');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -47,7 +48,7 @@ export function AuthScreen({
     setLoading(true);
     try {
       if (isRegister) {
-        const res = await api.register(name, email, password);
+        const res = await api.register(name, email, password, selectedRole);
         // Do NOT auto-login after signup; switch to Login and ask user to sign in
         setIsRegister(false);
         setPassword('');
@@ -56,7 +57,7 @@ export function AuthScreen({
           res.message || 'Account created successfully! Please sign in with your credentials.'
         );
       } else {
-        const res = await api.login(email, password);
+        const res = await api.login(email, password, selectedRole);
         setStoredToken(res.token);
         onAuthenticated(res.user);
       }
@@ -67,8 +68,9 @@ export function AuthScreen({
     }
   };
 
-  const fillDemo = (demoEmail: string, demoPass: string) => {
+  const fillDemo = (demoEmail: string, demoPass: string, demoRole: Role) => {
     setIsRegister(false);
+    setSelectedRole(demoRole);
     setEmail(demoEmail);
     setPassword(demoPass);
     setError('');
@@ -180,6 +182,27 @@ export function AuthScreen({
           )}
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
+            {/* Role Selector (User / Authority / Admin) */}
+            <div className="space-y-1">
+              <span className="text-xs font-medium text-fg-muted">{t('role')}</span>
+              <div className="grid grid-cols-3 gap-2">
+                {(['user', 'authority', 'admin'] as const).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setSelectedRole(r)}
+                    className={`py-2 px-2 rounded-xl text-xs font-semibold border transition ${
+                      selectedRole === r
+                        ? 'bg-sky-500/25 border-sky-400 text-white shadow-sm'
+                        : 'bg-slate-950/25 border-fg-border text-fg-muted hover:text-fg-text'
+                    }`}
+                  >
+                    {t(r === 'admin' ? 'adminrole' : r)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {isRegister && (
               <label className="block space-y-1">
                 <span className="text-xs font-medium text-fg-muted">{t('name')}</span>
@@ -273,32 +296,36 @@ export function AuthScreen({
             <div className="text-[11px] text-fg-muted flex items-center gap-1.5 mb-2">
               <Sparkles className="w-3.5 h-3.5 text-fg-accent" /> Quick Demo Credentials
             </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="grid grid-cols-3 gap-2 text-xs">
               <button
                 type="button"
-                onClick={() => fillDemo('admin@floodguard.bd', 'Admin@123')}
-                className="rounded-xl border border-fg-border px-3 py-2 hover:bg-sky-500/15 text-left transition"
+                onClick={() => fillDemo('admin@floodguard.bd', 'Admin@123', 'admin')}
+                className="rounded-xl border border-fg-border px-2.5 py-2 hover:bg-sky-500/15 text-left transition"
               >
                 <div className="font-semibold flex items-center justify-between">
                   <span>Admin</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">
-                    Full
-                  </span>
                 </div>
                 <div className="text-[10px] text-fg-muted truncate mt-0.5">admin@floodguard.bd</div>
               </button>
               <button
                 type="button"
-                onClick={() => fillDemo('authority@floodguard.bd', 'Auth@123')}
-                className="rounded-xl border border-fg-border px-3 py-2 hover:bg-sky-500/15 text-left transition"
+                onClick={() => fillDemo('authority@floodguard.bd', 'Auth@123', 'authority')}
+                className="rounded-xl border border-fg-border px-2.5 py-2 hover:bg-sky-500/15 text-left transition"
               >
                 <div className="font-semibold flex items-center justify-between">
                   <span>Authority</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                    Ops
-                  </span>
                 </div>
                 <div className="text-[10px] text-fg-muted truncate mt-0.5">authority@floodguard.bd</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => fillDemo('user@floodguard.bd', 'User@123', 'user')}
+                className="rounded-xl border border-fg-border px-2.5 py-2 hover:bg-sky-500/15 text-left transition"
+              >
+                <div className="font-semibold flex items-center justify-between">
+                  <span>User</span>
+                </div>
+                <div className="text-[10px] text-fg-muted truncate mt-0.5">user@floodguard.bd</div>
               </button>
             </div>
           </div>

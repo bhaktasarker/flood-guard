@@ -206,4 +206,28 @@ router.delete('/advisories/:id', requireAuth, requireRole('authority', 'admin'),
   res.json({ ok: true });
 });
 
+// ---- Alert Read Tracking ----
+router.get('/alerts/read', requireAuth, (req, res) => {
+  const rows = db.prepare('SELECT district FROM alert_reads WHERE user_id = ?').all(req.user.id);
+  res.json({ readDistricts: rows.map((r) => r.district) });
+});
+
+router.post('/alerts/read', requireAuth, (req, res) => {
+  const list = Array.isArray(req.body?.districts)
+    ? req.body.districts
+    : req.body?.district
+      ? [req.body.district]
+      : [];
+  const stmt = db.prepare(
+    'INSERT OR IGNORE INTO alert_reads (user_id, district, read_at) VALUES (?, ?, ?)'
+  );
+  const now = Date.now();
+  for (const d of list) {
+    const name = String(d || '').trim();
+    if (name) stmt.run(req.user.id, name, now);
+  }
+  const rows = db.prepare('SELECT district FROM alert_reads WHERE user_id = ?').all(req.user.id);
+  res.json({ readDistricts: rows.map((r) => r.district) });
+});
+
 export default router;

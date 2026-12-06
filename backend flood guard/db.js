@@ -82,6 +82,15 @@ db.exec(`
     author_email TEXT NOT NULL,
     created_at INTEGER NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS alert_reads (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    district TEXT NOT NULL,
+    read_at INTEGER NOT NULL,
+    UNIQUE(user_id, district),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
 `);
 
 export function seedDatabase() {
@@ -93,6 +102,14 @@ export function seedDatabase() {
     );
     insertUser.run('Admin', 'admin@floodguard.bd', hashPassword('Admin@123'), 'admin', now);
     insertUser.run('Authority', 'authority@floodguard.bd', hashPassword('Auth@123'), 'authority', now);
+    insertUser.run('Citizen User', 'user@floodguard.bd', hashPassword('User@123'), 'user', now);
+  } else {
+    const existingDemoUser = db.prepare('SELECT id FROM users WHERE email = ?').get('user@floodguard.bd');
+    if (!existingDemoUser) {
+      db.prepare(
+        'INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)'
+      ).run('Citizen User', 'user@floodguard.bd', hashPassword('User@123'), 'user', Date.now());
+    }
   }
 
   const advisoryCount = db.prepare('SELECT COUNT(*) as cnt FROM advisories').get();

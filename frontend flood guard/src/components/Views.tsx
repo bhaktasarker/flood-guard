@@ -235,24 +235,45 @@ export function PredictView({
 
 export function AlertsView({
   districts,
+  readAlerts,
   t,
-  onPickDistrict
+  onPickDistrict,
+  onMarkRead
 }: {
   districts: DistrictForecast[];
+  readAlerts: string[];
   t: (k: string) => string;
   onPickDistrict: (index: number) => void;
+  onMarkRead: (districtNames: string[]) => Promise<void>;
 }) {
   const alerts = districts.filter((d) => d.lvl !== 'low').sort((a, b) => b.p - a.p);
+  const unreadNames = alerts.filter((d) => !readAlerts.includes(d.n)).map((d) => d.n);
 
   return (
     <div>
       <SummaryCards districts={districts} t={t} />
       <div className="fg-card p-5 space-y-3">
-        <div className="flex items-center gap-2 font-bold text-base">
-          <Bell className="w-5 h-5 text-fg-accent" />
-          <span>
-            {t('alerts')} ({alerts.length})
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-bold text-base">
+            <Bell className="w-5 h-5 text-fg-accent" />
+            <span>
+              {t('alerts')} ({alerts.length})
+            </span>
+            {unreadNames.length > 0 && (
+              <span className="px-2 py-0.5 rounded-full text-xs bg-red-500/20 text-red-300 border border-red-500/40">
+                {unreadNames.length} unread
+              </span>
+            )}
+          </div>
+          {unreadNames.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onMarkRead(unreadNames)}
+              className="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/40 text-xs font-semibold text-fg-accent hover:bg-sky-500/25 transition"
+            >
+              Mark all as read
+            </button>
+          )}
         </div>
         {alerts.length === 0 ? (
           <p className="text-sm text-fg-muted py-4">{t('allok')}</p>
@@ -260,6 +281,7 @@ export function AlertsView({
           <div className="space-y-2.5">
             {alerts.map((d) => {
               const idx = districts.findIndex((x) => x.n === d.n);
+              const isUnread = !readAlerts.includes(d.n);
               const borderCls =
                 d.lvl === 'high'
                   ? 'border-l-4 border-red-500 bg-red-500/15'
@@ -268,12 +290,23 @@ export function AlertsView({
               return (
                 <div
                   key={d.n}
-                  onClick={() => onPickDistrict(idx)}
-                  className={`p-3.5 rounded-xl cursor-pointer hover:brightness-110 transition ${borderCls}`}
+                  onClick={() => {
+                    if (isUnread) onMarkRead([d.n]);
+                    onPickDistrict(idx);
+                  }}
+                  className={`p-3.5 rounded-xl cursor-pointer hover:brightness-110 transition ${borderCls} ${
+                    isUnread ? 'ring-1 ring-sky-400/40' : 'opacity-75'
+                  }`}
                 >
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-bold">{d.n}</span>
-                    <RiskBadge level={d.lvl} probability={d.p} label={t(d.lvl)} />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="flex items-center gap-2">
+                      {isUnread && <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />}
+                      <span className="font-bold">{d.n}</span>
+                      <RiskBadge level={d.lvl} probability={d.p} label={t(d.lvl)} />
+                    </div>
+                    <span className="text-[11px] text-fg-muted">
+                      {isUnread ? 'Click to view & mark read' : 'Read'}
+                    </span>
                   </div>
                   <div className="text-sm text-fg-text/90">{msg}</div>
                 </div>

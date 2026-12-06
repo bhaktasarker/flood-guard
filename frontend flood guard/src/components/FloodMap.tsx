@@ -40,7 +40,13 @@ export function FloodMap({ districts, selectedIndex, onSelect, theme }: FloodMap
     mapRef.current = map;
     layerGroupRef.current = layerGroup;
 
+    const ro = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    ro.observe(containerRef.current);
+
     return () => {
+      ro.disconnect();
       map.remove();
       mapRef.current = null;
       layerGroupRef.current = null;

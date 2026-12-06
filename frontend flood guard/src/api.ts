@@ -39,16 +39,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  login: (email: string, password: string) =>
+  login: (email: string, password: string, role?: Role) =>
     request<{ token: string; user: User }>('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, ...(role ? { role } : {}) })
     }),
 
-  register: (name: string, email: string, password: string) =>
+  register: (name: string, email: string, password: string, role: Role = 'user') =>
     request<{ ok: boolean; message: string; user: User }>('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password })
+      body: JSON.stringify({ name, email, password, role })
     }),
 
   me: () => request<{ user: User }>('/api/auth/me'),
@@ -108,6 +108,13 @@ export const api = {
     }),
   deleteAdvisory: (id: number) =>
     request<{ ok: boolean }>(`/api/forecast/advisories/${id}`, { method: 'DELETE' }),
+
+  getReadAlerts: () => request<{ readDistricts: string[] }>('/api/forecast/alerts/read'),
+  markAlertsRead: (districts: string[]) =>
+    request<{ readDistricts: string[] }>('/api/forecast/alerts/read', {
+      method: 'POST',
+      body: JSON.stringify({ districts })
+    }),
 
   getUsers: () => request<{ users: User[] }>('/api/admin/users'),
   createUser: (payload: { name: string; email: string; password: string; role: Role }) =>

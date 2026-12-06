@@ -91,6 +91,7 @@ export function App() {
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [watchlist, setWatchlist] = useState<string[]>([]);
   const [advisories, setAdvisories] = useState<OfficialAdvisory[]>([]);
+  const [readAlerts, setReadAlerts] = useState<string[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -132,7 +133,7 @@ export function App() {
   }, []);
 
   const loadLive = useCallback(async (force = false) => {
-    setLiveStatus((prev) => (districts.length ? prev : 'loading'));
+    setLiveStatus((prev) => (prev === 'ok' ? 'ok' : 'loading'));
     try {
       const res = await api.getLive(force);
       setDistricts(res.districts);
@@ -143,7 +144,7 @@ export function App() {
     } catch {
       setLiveStatus('error');
     }
-  }, [districts.length]);
+  }, []);
 
   const loadHistory = useCallback(async () => {
     try {
@@ -156,9 +157,14 @@ export function App() {
 
   const loadWatchlistAndAdvisories = useCallback(async () => {
     try {
-      const [wl, adv] = await Promise.all([api.getWatchlist(), api.getAdvisories()]);
+      const [wl, adv, ra] = await Promise.all([
+        api.getWatchlist(),
+        api.getAdvisories(),
+        api.getReadAlerts()
+      ]);
       setWatchlist(wl.watchlist || []);
       setAdvisories(adv.advisories || []);
+      setReadAlerts(ra.readDistricts || []);
     } catch {
       // ignore
     }
@@ -224,6 +230,10 @@ export function App() {
     setUser(null);
     setDistricts([]);
     setHistory([]);
+    setWatchlist([]);
+    setAdvisories([]);
+    setReadAlerts([]);
+    setAnalytics(null);
     setView('dashboard');
   };
 
@@ -268,6 +278,18 @@ export function App() {
     await api.deleteAdvisory(id);
     setAdvisories((prev) => prev.filter((a) => a.id !== id));
     showToast('Advisory removed');
+  };
+
+  const handleMarkAlertsRead = async (districtNames: string[]) => {
+    if (!districtNames.length) return;
+    // Optimistically update UI badge immediately
+    setReadAlerts((prev) => Array.from(new Set([...prev, ...districtNames])));
+    try {
+      const res = await api.markAlertsRead(districtNames);
+      setReadAlerts(res.readDistricts);
+    } catch {
+      // ignore
+    }
   };
 
   const handleExportLiveCsv = () => {
@@ -318,6 +340,9 @@ export function App() {
   const isAdmin = user.role === 'admin';
   const isAuthorityOrAdmin = user.role !== 'user';
   const highCount = districts.filter((d) => d.lvl === 'high').length;
+  const unreadAlertCount = districts.filter(
+    (d) => d.lvl !== 'low' && !readAlerts.includes(d.n)
+  ).length;
   const initials = user.name
     .split(/\s+/)
     .map((w) => w[0])
@@ -457,9 +482,9 @@ export function App() {
             className="relative p-2 rounded-xl hover:bg-sky-500/10 transition"
           >
             <Bell className="w-5 h-5" />
-            {highCount > 0 && (
+            {unreadAlertCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
-                {highCount}
+                {unreadAlertCount}
               </span>
             )}
           </button>
@@ -830,11 +855,13 @@ export function App() {
               {view === 'alerts' && (
                 <AlertsView
                   districts={districts}
+                  readAlerts={readAlerts}
                   t={t}
                   onPickDistrict={(idx) => {
                     setSelectedIndex(idx);
                     setView('dashboard');
                   }}
+                  onMarkRead={handleMarkAlertsRead}
                 />
               )}
 
