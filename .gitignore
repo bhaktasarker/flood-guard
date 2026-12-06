@@ -1,0 +1,8 @@
+node_modules/
+frontend flood guard/node_modules/
+frontend flood guard/dist/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+.env
+.DS_Store

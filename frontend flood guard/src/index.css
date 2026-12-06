@@ -1,0 +1,83 @@
+@import 'leaflet/dist/leaflet.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme='dark'] {
+  --fg-bg: #030e2b;
+  --fg-bg2: #0a2e78;
+  --fg-card: rgba(10, 34, 92, 0.62);
+  --fg-border: rgba(56, 138, 255, 0.35);
+  --fg-text: #eaf1ff;
+  --fg-muted: #8ca4d4;
+  --fg-accent: #19b6ff;
+  --fg-high: #ff3b3b;
+  --fg-med: #ff9a1f;
+  --fg-low: #2f7bff;
+  --fg-sidebar: linear-gradient(180deg, #041033 0%, #02081c 100%);
+}
+
+[data-theme='light'] {
+  --fg-bg: #e9f1ff;
+  --fg-bg2: #d2e2ff;
+  --fg-card: rgba(255, 255, 255, 0.88);
+  --fg-border: rgba(37, 99, 235, 0.22);
+  --fg-text: #0d1d47;
+  --fg-muted: #4b6190;
+  --fg-accent: #0284c7;
+  --fg-high: #dc2626;
+  --fg-med: #d97706;
+  --fg-low: #2563eb;
+  --fg-sidebar: linear-gradient(180deg, #ffffff 0%, #dce8ff 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', system-ui, 'Noto Sans Bengali', sans-serif;
+  background: radial-gradient(ellipse at 25% -10%, var(--fg-bg2), var(--fg-bg) 62%) fixed;
+  color: var(--fg-text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fg-card {
+  background: var(--fg-card);
+  border: 1px solid var(--fg-border);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px -12px rgba(10, 25, 65, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.fg-sidebar {
+  background: var(--fg-sidebar);
+}
+
+.leaflet-container {
+  background: #06163d;
+  font-family: inherit;
+}
+
+[data-theme='dark'] .sat-tiles {
+  filter: brightness(0.75) saturate(1.1);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(56, 138, 255, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(25, 182, 255, 0.6);
+}

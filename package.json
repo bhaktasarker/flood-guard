@@ -1,0 +1,28 @@
+{
+  "name": "flood-guard",
+  "version": "2.0.0",
+  "description": "Flood Guard — AI-Based Flood Forecasting & Early Warning System for Bangladesh (Full-Stack React + Express + SQLite)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n \"API,WEB\" -c \"cyan,green\" \"node --watch \\\"backend flood guard/index.js\\\"\" \"npm --prefix \\\"frontend flood guard\\\" run dev\"",
+    "dev:server": "node --watch \"backend flood guard/index.js\"",
+    "dev:client": "npm --prefix \"frontend flood guard\" run dev",
+    "build": "npm --prefix \"frontend flood guard\" install && npm --prefix \"frontend flood guard\" run build",
+    "start": "node \"backend flood guard/index.js\"",
+    "setup": "npm install && npm --prefix \"frontend flood guard\" install"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
